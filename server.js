@@ -41,8 +41,23 @@ const upload = multer({
   }
 });
 
+// Middleware para CSP
+app.use((req, res, next) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'"
+  );
+  next();
+});
+
 // Servir arquivos estáticos
-app.use(express.static('public'));
+const publicPath = path.join(__dirname, 'public');
+app.use(express.static(publicPath));
+
+// Rota raiz
+app.get('/', (req, res) => {
+  res.sendFile(path.join(publicPath, 'index.html'));
+});
 
 // Rota para upload e conversão
 app.post('/api/convert', upload.array('images', 50), async (req, res) => {
