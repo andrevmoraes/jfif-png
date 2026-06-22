@@ -3,13 +3,15 @@ const multer = require('multer');
 const sharp = require('sharp');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-// Criar pastas necessárias
-const uploadsDir = path.join(__dirname, 'uploads');
-const outputDir = path.join(__dirname, 'output');
+// Usar /tmp no Vercel, diretório local em desenvolvimento
+const baseDir = process.env.VERCEL ? '/tmp' : __dirname;
+const uploadsDir = path.join(baseDir, 'uploads');
+const outputDir = path.join(baseDir, 'output');
 
 [uploadsDir, outputDir].forEach(dir => {
   if (!fs.existsSync(dir)) {
@@ -156,6 +158,11 @@ app.get('/api/files', (req, res) => {
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
+});
+
+// Rota para health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
 
 app.listen(PORT, () => {
